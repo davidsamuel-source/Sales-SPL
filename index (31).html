@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPL Sales League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--ink:#eaf0ff;--mut:#8b97b8;--gold:#ffcf3f;--cy:#35e0ff;--red:#ff3b4e;--grn:#35f08a;--line:rgba(255,255,255,.1);--c1:#35e0ff;--c2:#ffcf3f;--cink:#fff;--body:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--disp:'Teko','Oswald','Bebas Neue','Anton','Arial Narrow',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--ink);font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body.tv{overflow:hidden}
+.disp{font-family:var(--disp);text-transform:uppercase;letter-spacing:.02em;font-weight:600}
+button{font:inherit;cursor:pointer}
+
+/* ============ TV STAGE (1920x1080, scaled to any screen) ============ */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;
+ background:radial-gradient(1200px 620px at 85% -10%,rgba(53,224,255,.17),transparent 60%),radial-gradient(900px 600px at -5% 112%,rgba(255,59,78,.15),transparent 60%),
+ repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 2px,transparent 2px 7px),linear-gradient(180deg,#080b14,#0b1122)}
+#hd{position:absolute;left:0;right:0;top:0;height:104px;display:flex;align-items:center;gap:22px;padding:0 48px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0));border-bottom:1px solid var(--line)}
+#hd:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/14px 14px;opacity:.22}
+.logo{height:72px;max-width:260px;object-fit:contain}
+.crest{width:72px;height:72px;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);background:linear-gradient(135deg,var(--gold),#ff8a1f);display:grid;place-items:center;color:#1a1204;font-size:40px;line-height:1}
+#hd .ttl{font-size:60px;line-height:.9}
+#hd .sub{font-family:var(--body);font-weight:600;font-size:20px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
+#hd .sp{flex:1}
+.chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:150px;height:70px;padding:0 20px;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:10px;transform:skewX(-8deg)}
+.chip>*{transform:skewX(8deg)}
+.chip b{font-family:var(--disp);font-size:40px;line-height:.9;font-weight:600}
+.chip small{font-size:13px;letter-spacing:.22em;color:var(--mut);text-transform:uppercase;font-weight:600}
+.chip.hot b{color:var(--gold)}
+.live{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.2em;color:var(--mut);font-weight:700}
+.live i{width:12px;height:12px;border-radius:50%;background:var(--grn);box-shadow:0 0 12px var(--grn);animation:pulse 1.4s infinite}
+.live.off i{background:var(--red);box-shadow:0 0 12px var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+#slide{position:absolute;left:0;right:0;top:112px;bottom:64px}
+.sl{position:absolute;inset:0;padding:26px 48px;animation:sin .7s cubic-bezier(.2,.9,.2,1) both}
+.sl.out{animation:sout .45s ease-in both}
+@keyframes sin{from{opacity:0;transform:translateX(90px) skewX(-5deg)}to{opacity:1;transform:none}}
+@keyframes sout{to{opacity:0;transform:translateX(-90px) skewX(5deg)}}
+#tk{position:absolute;left:0;right:0;bottom:0;height:64px;background:#060912;border-top:1px solid var(--line);display:flex;align-items:center;overflow:hidden}
+#tk .tag{height:100%;padding:0 30px 0 26px;display:flex;align-items:center;font-family:var(--disp);font-size:34px;font-weight:700;color:#1a1204;background:var(--gold);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);letter-spacing:.08em;z-index:2}
+#tk .run{white-space:nowrap;font-size:26px;font-weight:600;letter-spacing:.03em;will-change:transform;display:inline-block;padding-left:40px}
+#tk .run span{margin-right:70px}
+#tk .run em{font-style:normal;color:var(--gold);margin-right:10px}
+
+/* headings inside slides */
+.st{display:flex;align-items:flex-end;gap:24px;margin-bottom:18px}
+.st .k{font-size:22px;letter-spacing:.34em;color:var(--gold);font-weight:700;text-transform:uppercase}
+.st h1{font-family:var(--disp);font-weight:700;font-size:84px;line-height:.85;text-transform:uppercase}
+.st .d{margin-left:auto;color:var(--mut);font-size:22px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding-bottom:6px}
+
+/* shield badge */
+.bdg{--s:60px;width:var(--s);height:calc(var(--s)*1.1);clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%);background:linear-gradient(145deg,var(--c1) 0 55%,var(--c2) 55%);display:grid;place-items:center;color:var(--cink);font-family:var(--disp);font-weight:700;font-size:calc(var(--s)*.4);line-height:1;padding-bottom:calc(var(--s)*.1);flex:none;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+
+/* F1 timing-tower row */
+.tr{display:grid;grid-template-columns:78px 62px minmax(0,1fr) 520px 150px;align-items:center;gap:18px;height:74px;margin-bottom:8px;padding-right:22px;background:linear-gradient(90deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border-left:10px solid var(--c1);border-radius:6px 14px 14px 6px;position:relative}
+.tr .pos{font-family:var(--disp);font-size:50px;font-weight:700;text-align:center;line-height:1;font-style:italic;height:100%;display:grid;place-items:center;background:rgba(0,0,0,.28)}
+.tr.p1 .pos{background:linear-gradient(135deg,#ffd75a,#c98a00);color:#2a1b00}
+.tr.p2 .pos{background:linear-gradient(135deg,#e8edf7,#98a3ba);color:#1a2132}
+.tr.p3 .pos{background:linear-gradient(135deg,#e8a06a,#a15a24);color:#2a1100}
+.tr .nm{font-family:var(--disp);font-size:44px;line-height:.95;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.tr .nm small{display:block;font-family:var(--body);font-size:17px;letter-spacing:.18em;color:var(--mut);font-weight:600;margin-top:2px}
+.tr .pc{font-family:var(--disp);font-size:54px;font-weight:700;text-align:right;line-height:1}
+.tr .pc small{display:block;font-family:var(--body);font-size:14px;color:var(--mut);letter-spacing:.14em;font-weight:600;margin-top:-4px}
+.tr.hit .pc{color:var(--grn)}
+.bar{height:22px;background:rgba(255,255,255,.09);border-radius:12px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:12px;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width 1.5s cubic-bezier(.2,.9,.2,1);box-shadow:0 0 18px color-mix(in srgb,var(--c1) 55%,transparent)}
+.bar b{position:absolute;left:83.333%;top:-7px;bottom:-7px;width:3px;background:#fff;opacity:.75}
+.tr.big{height:104px;margin-bottom:12px}.tr.big .nm{font-size:56px}.tr.big .pc{font-size:68px}.tr.big .pos{font-size:64px}
+.tr.cmp{height:64px;margin-bottom:8px;gap:16px}.tr.cmp .pos{font-size:42px}.tr.cmp .nm{font-size:38px}.tr.cmp .nm small{font-size:15px;margin-top:0}.tr.cmp .pc{font-size:42px;line-height:.85}.tr.cmp .pc small{font-size:12px;margin-top:0}
+
+.panel{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px;position:relative;overflow:hidden}
+.cols{display:flex;gap:30px;height:calc(100% - 112px)}
+.ringbox{position:relative;display:grid;place-items:center}
+.ringbox .mid{position:absolute;text-align:center}
+.ringbox .mid b{display:block;font-family:var(--disp);font-weight:700;line-height:.9}
+.ringbox .mid small{font-size:20px;letter-spacing:.22em;color:var(--mut);font-weight:700;text-transform:uppercase}
+.ring-bg{stroke:rgba(255,255,255,.1)}.ring-fg{transition:stroke-dashoffset 1.8s cubic-bezier(.2,.9,.2,1)}
+
+/* hero card (best pod) */
+.hero{width:640px;padding:30px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;background:radial-gradient(500px 400px at 50% 0,color-mix(in srgb,var(--c1) 42%,transparent),transparent 70%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+.hero .lbl{font-size:24px;letter-spacing:.38em;color:var(--gold);font-weight:700}
+.hero .tn{font-family:var(--disp);font-weight:700;font-size:80px;line-height:.9;text-transform:uppercase;margin-top:12px}
+.hero .pn{font-size:24px;letter-spacing:.3em;color:var(--mut);font-weight:600;margin-bottom:10px;text-transform:uppercase}
+.hero .pitch{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 60px,transparent 60px 120px);pointer-events:none}
+
+/* podium */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:26px;height:480px}
+.pcard{width:520px;padding:22px 20px;text-align:center;border-radius:22px 22px 0 0;position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 38%,#0b1122),rgba(11,17,34,.85));border:1px solid var(--line);border-bottom:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.pcard .tagl{font-family:var(--disp);font-weight:700;font-size:34px;letter-spacing:.2em;padding:2px 22px;border-radius:30px;color:#1a1204;background:var(--gold);margin-bottom:10px}
+.pcard.r2 .tagl{background:#cfd7e8}.pcard.r3 .tagl{background:#d99560}
+.pcard .big{font-family:var(--disp);font-weight:700;font-size:66px;line-height:.9;text-transform:uppercase;margin-top:10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .pp{font-size:16px;letter-spacing:.16em;color:#c8d2ee;font-weight:600;text-transform:uppercase}
+.pcard .num{font-family:var(--disp);font-weight:700;font-size:78px;line-height:1;margin-top:auto}
+.pcard .num small{display:block;font-size:16px;font-family:var(--body);letter-spacing:.22em;color:var(--mut);margin-top:4px;font-weight:600}
+.pcard.r1{height:480px}.pcard.r2{height:440px}.pcard.r3{height:410px}
+
+/* generic */
+.cols .tr{grid-template-columns:78px 62px minmax(0,1fr) 300px 150px}
+.tr .nm,.lane .nm{min-width:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.lane{display:grid;grid-template-columns:70px 66px 470px 1fr 150px;gap:18px;align-items:center;height:104px;margin-bottom:12px;padding:0 22px 0 0;border-left:10px solid var(--c1);background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border-radius:6px 16px 16px 6px}
+.lane .pos{font-family:var(--disp);font-size:56px;font-weight:700;font-style:italic;text-align:center;height:100%;display:grid;place-items:center;background:rgba(0,0,0,.28)}
+.lane .nm{font-family:var(--disp);font-size:48px;line-height:.9;text-transform:uppercase;font-weight:600}
+.lane .nm small{display:block;white-space:nowrap;font-family:var(--body);font-size:17px;letter-spacing:.18em;color:var(--mut);font-weight:600}
+.lane .pc{font-family:var(--disp);font-size:64px;font-weight:700;text-align:right;line-height:1}
+.lane .track{height:34px;border-radius:18px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 8px,transparent 8px 16px);position:relative;border:1px solid var(--line)}
+.lane .track i{position:absolute;left:0;top:0;bottom:0;border-radius:18px;width:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c1) 80%,transparent));transition:width 1.6s cubic-bezier(.2,.9,.2,1)}
+.lane .track .car{position:absolute;top:-14px;transition:left 1.6s cubic-bezier(.2,.9,.2,1);left:0;transform:translateX(-50%)}
+.lane .track .fin{position:absolute;left:83.333%;top:-8px;bottom:-8px;width:12px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/6px 6px;border-radius:2px}
+.dayw{padding:56px 24px 56px;position:relative}
+.plot{position:relative;height:560px;display:flex;gap:12px}
+.dcol{flex:1;position:relative}
+.dcol i{position:absolute;left:0;right:0;bottom:0;border-radius:10px 10px 0 0;height:0;transition:height 1.5s cubic-bezier(.2,.9,.2,1);background:linear-gradient(180deg,var(--grn),#12b062)}
+.dcol.lo i{background:linear-gradient(180deg,#ffb23f,#e0701a)}.dcol.vlo i{background:linear-gradient(180deg,#ff5a6a,#c01a35)}
+.dcol.fut i{background:rgba(255,255,255,.07)}
+.dcol .v{position:absolute;left:-10px;right:-10px;text-align:center;font-family:var(--disp);font-weight:700;font-size:28px;line-height:1}
+.dcol .dl{position:absolute;left:0;right:0;bottom:-44px;text-align:center;font-family:var(--disp);font-weight:600;font-size:32px;color:var(--mut)}
+.dcol.today .dl{color:var(--gold)}
+.drr{position:absolute;left:0;right:0;border-top:3px dashed rgba(255,255,255,.6);z-index:2}
+.drr span{position:absolute;right:0;top:-34px;font-size:18px;letter-spacing:.2em;font-weight:700;background:#0f172c;padding:0 8px}
+.pips{display:flex;gap:8px}.pips u{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.1);display:block;transform:skewX(-10deg)}.pips u.on{background:linear-gradient(135deg,var(--gold),#ff8a1f);box-shadow:0 0 14px rgba(255,200,60,.6)}
+
+/* motivation */
+.mot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 160px;background:radial-gradient(900px 600px at 50% 40%,color-mix(in srgb,var(--c1) 40%,transparent),transparent 70%)}
+.mot .q{font-family:var(--disp);font-weight:700;font-size:150px;line-height:.95;text-transform:uppercase}
+.mot .k{font-size:26px;letter-spacing:.5em;color:var(--gold);font-weight:700;margin-bottom:30px}
+
+/* ============ CELEBRATIONS ============ */
+#fx{position:absolute;inset:0;z-index:60;pointer-events:none}
+#ov{position:absolute;inset:0;z-index:50;display:none}
+.cele{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:radial-gradient(circle at 50% 46%,var(--bgc,#123) 0,#04060c 74%);animation:cin .55s cubic-bezier(.2,1.3,.3,1) both}
+.cele.out{animation:cout .45s ease-in both}
+@keyframes cin{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:none}}
+@keyframes cout{to{opacity:0;transform:scale(.96)}}
+.rays{position:absolute;left:50%;top:46%;width:3200px;height:3200px;margin:-1600px 0 0 -1600px;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.075) 0 5deg,transparent 5deg 15deg);animation:spin 30s linear infinite;-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cele>*{position:relative}
+.cele .ct{font-family:var(--disp);font-weight:700;font-size:70px;letter-spacing:.34em;color:var(--gold);animation:drop .7s .15s cubic-bezier(.2,1.4,.3,1) both}
+.cele .cn{font-family:var(--disp);font-weight:700;font-size:250px;line-height:.9;text-transform:uppercase;text-shadow:0 8px 0 rgba(0,0,0,.35),0 0 60px color-mix(in srgb,var(--c1) 70%,transparent);animation:slam .8s .3s cubic-bezier(.2,1.6,.3,1) both;max-width:1800px;white-space:nowrap}
+.cele .cm{display:flex;align-items:center;gap:26px;margin-top:10px;font-family:var(--disp);font-weight:600;font-size:66px;text-transform:uppercase;animation:drop .7s .6s cubic-bezier(.2,1.4,.3,1) both}
+.cele .cm small{font-family:var(--body);font-size:30px;letter-spacing:.3em;color:#c8d2ee;font-weight:600;display:block}
+.cele .cb{margin-top:34px;font-family:var(--disp);font-weight:700;font-size:96px;line-height:1;color:#fff;animation:pop 1s .9s cubic-bezier(.2,1.6,.3,1) both,glow 1.2s 1.8s infinite alternate}
+.cele .cr{margin-top:20px;display:flex;align-items:center;gap:28px;font-size:34px;letter-spacing:.2em;font-weight:600;color:#c8d2ee;animation:drop .7s 1.1s both;text-transform:uppercase}
+.cele .cr b{font-family:var(--disp);font-size:96px;color:#fff;letter-spacing:0}
+@keyframes drop{from{opacity:0;transform:translateY(-60px)}to{opacity:1;transform:none}}
+@keyframes slam{from{opacity:0;transform:scale(3.2)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.2) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes glow{from{text-shadow:0 0 10px rgba(255,255,255,.3)}to{text-shadow:0 0 48px var(--gold),0 0 12px #fff}}
+.rk{padding:60px 90px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:20px}
+.rk .ct{font-size:60px}
+.rkp{display:flex;gap:50px;width:100%;justify-content:center;margin-top:14px}
+.rkc{width:980px}
+.rkc h3{font-family:var(--disp);font-size:44px;letter-spacing:.3em;color:var(--mut);font-weight:600;margin-bottom:14px;text-transform:uppercase;text-align:left}
+.rkl{position:relative}
+.rr{position:absolute;left:0;right:0;height:84px;display:grid;grid-template-columns:90px 70px 1fr 160px;gap:18px;align-items:center;padding-right:22px;border-left:10px solid var(--c1);background:rgba(255,255,255,.08);border-radius:6px 14px 14px 6px;transition:top 1.7s cubic-bezier(.3,1.1,.3,1),background .6s,transform .6s}
+.rr .pos{font-family:var(--disp);font-size:52px;font-weight:700;font-style:italic;text-align:center;height:100%;display:grid;place-items:center;background:rgba(0,0,0,.3)}
+.rr .nm{font-family:var(--disp);font-size:46px;text-transform:uppercase;text-align:left;line-height:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.rr .pc{font-family:var(--disp);font-size:52px;font-weight:700;text-align:right}
+.rr.mv{background:linear-gradient(90deg,color-mix(in srgb,var(--grn) 45%,#0b1122),rgba(255,255,255,.1));z-index:3;transform:scale(1.04);box-shadow:0 0 40px rgba(53,240,138,.45)}
+.rr .jump{position:absolute;right:190px;top:50%;margin-top:-28px;background:var(--grn);color:#04210f;font-family:var(--disp);font-size:40px;font-weight:700;padding:0 16px;border-radius:30px;opacity:0;transform:scale(.3);transition:all .5s 1.3s cubic-bezier(.2,1.6,.3,1)}
+.rr.mv .jump{opacity:1;transform:none}
+.rr{height:100px}.rr .nm{font-size:54px}.rr .pc{font-size:60px}.rr .pos{font-size:60px}
+
+/* start overlay */
+#start{position:absolute;inset:0;z-index:100;background:rgba(4,6,12,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+#start h2{font-family:var(--disp);font-size:130px;font-weight:700;line-height:.9;text-transform:uppercase}
+#start p{font-size:26px;color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
+#start button{font-family:var(--disp);font-size:64px;font-weight:700;padding:6px 70px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--gold),#ff8a1f);color:#1a1204;letter-spacing:.1em;transform:skewX(-8deg)}
+
+/* ============ ADMIN / PLAYER PAGES ============ */
+html:has(body.page){background:#0a0f1d}
+body.page{overflow:auto;background:#0a0f1d;min-height:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 120px}
+.page h1{font-family:var(--disp);font-size:44px;text-transform:uppercase;font-weight:700;letter-spacing:.03em}
+.card{background:#111a31;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h2{font-family:var(--disp);font-size:28px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);margin-bottom:10px;font-weight:600}
+.card p.h{color:var(--mut);font-size:14px;margin:-4px 0 12px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2a3760;background:#0a1226;color:var(--ink);font:inherit}
+textarea{min-height:120px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.btn{padding:10px 16px;border:0;border-radius:10px;background:#26335c;color:#fff;font-weight:700}
+.btn.pri{background:linear-gradient(135deg,var(--gold),#ff8a1f);color:#1a1204}.btn.dg{background:#5a2330}
+.btn.sm{padding:6px 10px;font-size:13px}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.srow{display:grid;grid-template-columns:30px 1fr 90px 120px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.trow{display:grid;grid-template-columns:1fr 1fr 70px;gap:10px;align-items:center;padding:6px 0}
+.wrow{display:grid;grid-template-columns:1fr 1fr 1fr 40px;gap:8px;margin-bottom:6px}
+#savebar{position:fixed;left:0;right:0;bottom:0;background:#0c1328;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:9}
+#msg{font-weight:700}
+.ok{color:var(--grn)}.er{color:var(--red)}
+.pbadge{display:flex;align-items:center;gap:10px}
+.plr{background:linear-gradient(160deg,#16213f,#0d1429);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0}
+.plr .big{font-family:var(--disp);font-size:72px;font-weight:700;line-height:.95}
+.plr .lab{font-size:13px;letter-spacing:.2em;color:var(--mut);font-weight:700;text-transform:uppercase}
+.pbar{height:16px;border-radius:10px;background:rgba(255,255,255,.1);margin:8px 0 2px;position:relative;overflow:visible}
+.pbar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--c1),var(--c2));width:0;transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
+.pbar b{position:absolute;left:83.333%;top:-4px;bottom:-4px;width:2px;background:#fff;opacity:.7}
+.mlist div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-weight:600}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}.srow{grid-template-columns:24px 1fr 70px 100px}.plr .big{font-size:56px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function () {
+'use strict';
+/* ================================================================
+   EDIT THESE TWO LINES AFTER YOU DEPLOY THE APPS SCRIPT WEB APP
+   ================================================================ */
+const WEB_APP_URL = '';              // e.g. 'https://script.google.com/macros/s/AKfy.../exec'
+const GITHUB_DATA = 'data/data.json', GITHUB_CONFIG = 'data/config.json';   // written by Code.gs
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pc = x => Math.round((x || 0) * 100);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const qs = new URLSearchParams(location.search);
+const MODE = (qs.get('mode') || location.hash.replace('#', '') || 'tv').toLowerCase();
+const FORCE_DEMO = qs.get('demo') === '1';
+
+/* ---------- franchises (original badges in team colours, no real logos) ---------- */
+const FR_LIST = [
+  { k: 'MI',  name: 'Mumbai Indians',      s: 'MI',  c1: '#0a5bd6', c2: '#e6bf5a', ink: '#fff' },
+  { k: 'CSK', name: 'Chennai Super Kings', s: 'CSK', c1: '#f9cd05', c2: '#1d4fa8', ink: '#10213f' },
+  { k: 'RCB', name: 'Royal Challengers',   s: 'RCB', c1: '#e0242b', c2: '#d4af37', ink: '#fff' },
+  { k: 'FCB', name: 'Barcelona',           s: 'FCB', c1: '#c4004f', c2: '#0a58b0', ink: '#fff' },
+  { k: 'SF',  name: 'Ferrari Racing',      s: 'SF',  c1: '#e30b0b', c2: '#ffd200', ink: '#fff' },
+  { k: 'RBR', name: 'Red Bull Racing',     s: 'RBR', c1: '#2f54d6', c2: '#e5173f', ink: '#fff' },
+  { k: 'RM',  name: 'Real Madrid',         s: 'RM',  c1: '#ece9df', c2: '#febe10', ink: '#1b2340' }
+];
+const FR = {}; FR_LIST.forEach(f => FR[f.k] = f);
+
+/* ---------- default config (mirrors Code.gs; the server config overrides it) ---------- */
+const MOTIV = [
+  'Every call is a chance. Make the next one count.', 'Champions are made in the last 10 minutes of the day.',
+  'Your next payment could move your POD up the table.', 'Consistency beats intensity. Show up, follow up, close.',
+  'The league is long. The leaderboard changes by the hour.', 'A follow-up today is a payment tomorrow.',
+  'Pole position is earned one deal at a time.', 'Teamwork wins leagues. Help your POD cross the line.',
+  'Pressure is a privilege. You are in the final stretch.', 'Small wins stack up. Keep the pipeline moving.',
+  'Do not wait for the last day. Close it today.', 'Every great innings starts with one run. Get on the board.',
+  'Great teams chase the target, not the clock.', 'Be the PA everyone is chasing on the leaderboard.',
+  'Make the comeback. The table can flip in one day.', 'Lock in the payment. A promised deal is not a closed deal.',
+  'Your POD is counting on your next close.', 'Fast follow-ups win. Speed is the strategy.',
+  'Finish strong. The trophy goes to the one who keeps pushing.', 'It is not over until the final whistle on 20 Dec.'];
+const DEF = {
+  rev: 0, title: 'SPL - Sales Premier League', subtitle: 'December Edition', logoUrl: '',
+  leagueStart: '2026-12-01', leagueEnd: '2026-12-20', daysInMonth: 31,
+  weeks: [{ label: 'Week 1', start: '2026-12-01', end: '2026-12-06' }, { label: 'Week 2', start: '2026-12-07', end: '2026-12-13' }, { label: 'Week 3', start: '2026-12-14', end: '2026-12-20' }],
+  podTeams: {}, sound: true, celebratePartially: false,
+  slides: [{ id: 'bestPod', on: true, sec: 20 }, { id: 'bestPa', on: true, sec: 20 }, { id: 'paBoard', on: true, sec: 18 }, { id: 'podBoard', on: true, sec: 16 },
+    { id: 'managers', on: true, sec: 14 }, { id: 'weekly', on: true, sec: 14 }, { id: 'daily', on: true, sec: 14 }, { id: 'psa', on: true, sec: 14 },
+    { id: 'slabs', on: true, sec: 14 }, { id: 'countdown', on: true, sec: 10 }],
+  motivationEveryMin: 10, motivationSec: 12, motivationLines: MOTIV,
+  incentives: { enabled: false, levels: 0 }, psa: { enabled: false, label: 'PSA Team' }, command: { id: 0, type: '', payload: {} }
+};
+const SLIDE_NAMES = { bestPod: 'Best POD race', bestPa: 'Best PA + runner-up', paBoard: 'PA league table', podBoard: 'POD race track', managers: 'Managers / company', weekly: 'Week tracker', daily: 'Daily trend', psa: 'PSA team', slabs: 'Weekly slabs (incentive)', countdown: 'League countdown' };
+
+/* ---------- state ---------- */
+const S = { data: null, cfg: DEF, src: '', pw: '' };
+const mergeCfg = c => Object.assign({}, DEF, c || {}, { incentives: Object.assign({}, DEF.incentives, (c || {}).incentives), psa: Object.assign({}, DEF.psa, (c || {}).psa) });
+
+/* ================================================================
+   BACKEND (live Apps Script -> GitHub JSON -> built-in demo)
+   ================================================================ */
+async function getJSON(url) {
+  const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+async function fetchLive() {
+  if (!FORCE_DEMO) {
+    if (WEB_APP_URL) { try { const j = await getJSON(WEB_APP_URL); if (j && j.data) return { data: j.data, cfg: mergeCfg(j.config), src: 'live' }; } catch (e) {} }
+    try { const d = await getJSON(GITHUB_DATA); let c = null; try { c = await getJSON(GITHUB_CONFIG); } catch (e) {} return { data: d, cfg: mergeCfg(c), src: 'github' }; } catch (e) {}
+  }
+  return demoLive();
+}
+async function adminPost(action, extra) {
+  if (!WEB_APP_URL) return demoAdmin(action, extra);
+  const r = await fetch(WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, password: S.pw }, extra || {})) });
+  return r.json();
+}
+
+/* ---------- demo backend (preview before the sheet is connected) ---------- */
+const DEMO_BASE = {"v":1,"generatedAt":1796635800000,"today":"2026-12-07","daysPassed":7,"daysInMonth":31,"league":{"end":"2026-12-20","daysLeft":13,"over":false},"company":{"mtd":0.6476,"full":0.1462},"pas":[{"n":"Madhur","pod":"Natarajan","mgr":"Nataraj","mtd":1.0295,"full":0.2325,"rr":5,"sh":0.318},{"n":"Priyanka","pod":"Gagandeep","mgr":"Gagandeep","mtd":1.0686,"full":0.2413,"rr":4,"sh":0.2172},{"n":"Sangita","pod":"Devoo","mgr":"Devoo","mtd":0.9904,"full":0.2236,"rr":7,"sh":0.4634},{"n":"Muthu","pod":"Kiran","mgr":"Nataraj","mtd":0.5994,"full":0.1354,"rr":12,"sh":0.434},{"n":"Kiran Kumar","pod":"Devoo","mgr":"Devoo","mtd":0.5734,"full":0.1295,"rr":14,"sh":0.2683},{"n":"Alpesh","pod":"Devoo","mgr":"Devoo","mtd":0.5734,"full":0.1295,"rr":15,"sh":0.2683},{"n":"Cynoj","pod":"Manikandan","mgr":"Manikandan","mtd":1.0946,"full":0.2472,"rr":2,"sh":0.6462},{"n":"Pulkit","pod":"Natarajan","mgr":"Nataraj","mtd":0.9695,"full":0.2189,"rr":8,"sh":0.2995},{"n":"Presidh","pod":"Gagandeep","mgr":"Gagandeep","mtd":1.1077,"full":0.2501,"rr":1,"sh":0.2252},{"n":"Arpitha","pod":"Gagandeep","mgr":"Gagandeep","mtd":0.4691,"full":0.1059,"rr":18,"sh":0.0954},{"n":"Shwetha","pod":"Jaya","mgr":"Nataraj","mtd":0.4691,"full":0.1059,"rr":19,"sh":0.3186},{"n":"Sushila","pod":"Devoo","mgr":"Devoo","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Dipti","pod":"Gagandeep","mgr":"Gagandeep","mtd":0.5734,"full":0.1295,"rr":16,"sh":0.1166},{"n":"Arjun R","pod":"Gagandeep","mgr":"Gagandeep","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Anish","pod":"Devoo","mgr":"Devoo","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Debaroti","pod":"Gagandeep","mgr":"Gagandeep","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Arjun","pod":"Kiran","mgr":"Nataraj","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Karthik","pod":"Jaya","mgr":"Nataraj","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Pradeep","pod":"Natarajan","mgr":"Nataraj","mtd":0.7167,"full":0.1618,"rr":10,"sh":0.2214},{"n":"Shamali","pod":"Gagandeep","mgr":"Gagandeep","mtd":1.0816,"full":0.2442,"rr":3,"sh":0.2199},{"n":"Kalai","pod":"Devoo","mgr":"Devoo","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Priyanshu","pod":"Manikandan","mgr":"Manikandan","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Nirbhay","pod":"Gagandeep","mgr":"Gagandeep","mtd":0.619,"full":0.1398,"rr":11,"sh":0.1258},{"n":"Nagesh","pod":"Jaya","mgr":"Nataraj","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Neelu","pod":"Manikandan","mgr":"Manikandan","mtd":0.5994,"full":0.1354,"rr":13,"sh":0.3538},{"n":"Kajal","pod":"Natarajan","mgr":"Nataraj","mtd":0.5213,"full":0.1177,"rr":17,"sh":0.161},{"n":"Vivek","pod":"Devoo","mgr":"Devoo","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Pradeep Kumar","pod":"Natarajan","mgr":"Nataraj","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Mritunjaya","pod":"Kiran","mgr":"Nataraj","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Shreya","pod":"Manikandan","mgr":"Manikandan","mtd":0,"full":0,"rr":0,"sh":0},{"n":"Sanskriti","pod":"Jaya","mgr":"Nataraj","mtd":1.4976,"full":0.3382,"rr":6,"sh":0.6814},{"n":"Nanditha","pod":"Kiran","mgr":"Nataraj","mtd":1.167,"full":0.2635,"rr":9,"sh":0.566},{"n":"Pratik","pod":"Kiran","mgr":"Nataraj","mtd":0,"full":0,"rr":0,"sh":0}],"pods":[{"n":"Gagandeep","mgr":"Gagandeep","mtd":0.8252,"full":0.1863,"sh":0.3552},{"n":"Jaya","mgr":"Nataraj","mtd":0.589,"full":0.133,"sh":0.0957},{"n":"Kiran","mgr":"Nataraj","mtd":0.5525,"full":0.1248,"sh":0.0898},{"n":"Natarajan","mgr":"Nataraj","mtd":0.7399,"full":0.1671,"sh":0.2103},{"n":"Devoo","mgr":"Devoo","mtd":0.3799,"full":0.0858,"sh":0.1389},{"n":"Manikandan","mgr":"Manikandan","mtd":0.7925,"full":0.1789,"sh":0.1101}],"mgrs":[{"n":"Gagandeep","mtd":0.8252,"full":0.1863,"sh":0.3552},{"n":"Nataraj","mtd":0.6497,"full":0.1467,"sh":0.3958},{"n":"Devoo","mtd":0.3799,"full":0.0858,"sh":0.1389},{"n":"Manikandan","mtd":0.7925,"full":0.1789,"sh":0.1101}],"weekly":[{"label":"December 01 - 07","rows":[{"n":"Gagandeep","pct":0.8251544408},{"n":"Devoo","pct":0.3799360297},{"n":"Nataraj","pct":0.6496906107},{"n":"Manikandan","pct":0.7924799684}],"total":{"n":"Total","pct":0.6475998279}},{"label":"December 08 - 14","rows":[{"n":"Gagandeep","pct":0},{"n":"Devoo","pct":0},{"n":"Nataraj","pct":0},{"n":"Manikandan","pct":0}],"total":{"n":"Total","pct":0}},{"label":"December 15 - 21","rows":[{"n":"Gagandeep","pct":0},{"n":"Devoo","pct":0},{"n":"Nataraj","pct":0},{"n":"Manikandan","pct":0}],"total":{"n":"Total","pct":0}},{"label":"December 22 - 31","rows":[{"n":"Gagandeep","pct":0},{"n":"Devoo","pct":0},{"n":"Nataraj","pct":0},{"n":"Manikandan","pct":0}],"total":{"n":"Total","pct":0}}],"daily":[{"d":"2026-12-01","pct":1.0754},{"d":"2026-12-02","pct":0.7148},{"d":"2026-12-03","pct":0.613},{"d":"2026-12-04","pct":0.6713},{"d":"2026-12-05","pct":0.7276},{"d":"2026-12-06","pct":0},{"d":"2026-12-07","pct":0}],"payments":[{"id":"f71f7e8b","pa":"Muthu","pod":"Kiran","d":"2026-12-01","deal":"EdgeUp","big":false},{"id":"27b1300","pa":"Kiran Kumar","pod":"Devoo","d":"2026-12-01","deal":"EdgeUp","big":false},{"id":"79d02d39","pa":"Shwetha","pod":"Jaya","d":"2026-12-01","deal":"EdgeUp","big":false},{"id":"d869c749","pa":"Pulkit","pod":"Natarajan","d":"2026-12-01","deal":"FDE","big":false},{"id":"3735a94","pa":"Alpesh","pod":"Devoo","d":"2026-12-01","deal":"EdgeUp","big":false},{"id":"5655b379","pa":"Cynoj","pod":"Manikandan","d":"2026-12-01","deal":"FDE","big":false},{"id":"ce29421b","pa":"Priyanka","pod":"Gagandeep","d":"2026-12-01","deal":"FDE","big":false},{"id":"43d4075e","pa":"Presidh","pod":"Gagandeep","d":"2026-12-02","deal":"FDE","big":false},{"id":"63dd460d","pa":"Sangita","pod":"Devoo","d":"2026-12-02","deal":"EdgeUp","big":false},{"id":"cc3cc0ad","pa":"Sanskriti","pod":"Jaya","d":"2026-12-02","deal":"FDE","big":false},{"id":"123940ab","pa":"Arpitha","pod":"Gagandeep","d":"2026-12-02","deal":"EdgeUp","big":false},{"id":"b0a206a9","pa":"Nanditha","pod":"Kiran","d":"2026-12-02","deal":"FDE","big":false},{"id":"403f60aa","pa":"Madhur","pod":"Natarajan","d":"2026-12-03","deal":"EdgeUp - ASU","big":false},{"id":"a063406c","pa":"Pulkit","pod":"Natarajan","d":"2026-12-03","deal":"EdgeUp - ASU","big":false},{"id":"61060e64","pa":"Kajal","pod":"Natarajan","d":"2026-12-03","deal":"StepUp","big":false},{"id":"221a6983","pa":"Kajal","pod":"Natarajan","d":"2026-12-03","deal":"StepUp","big":false},{"id":"1a048be6","pa":"Sanskriti","pod":"Jaya","d":"2026-12-03","deal":"EdgeUp - ASU","big":false},{"id":"2aecc02f","pa":"Sangita","pod":"Devoo","d":"2026-12-03","deal":"StepUp","big":false},{"id":"e3998d3f","pa":"Nirbhay","pod":"Gagandeep","d":"2026-12-04","deal":"EdgeUp - ASU","big":false},{"id":"4fded520","pa":"Shamali","pod":"Gagandeep","d":"2026-12-04","deal":"StepUp","big":false},{"id":"2acfe034","pa":"Prithvi","pod":"Gagandeep","d":"2026-12-04","deal":"EdgeUp - ASU","big":false},{"id":"7d186c40","pa":"Cynoj","pod":"Manikandan","d":"2026-12-04","deal":"EdgeUp","big":false},{"id":"69e75dd1","pa":"Pradeep","pod":"Natarajan","d":"2026-12-05","deal":"FDE - ASU","big":true},{"id":"c5c8c0d3","pa":"Dipti","pod":"Gagandeep","d":"2026-12-05","deal":"FDE - ASU","big":false},{"id":"ad72b88b","pa":"Neelu","pod":"Manikandan","d":"2026-12-05","deal":"EdgeUp - ASU","big":false},{"id":"10587386","pa":"Shamali","pod":"Gagandeep","d":"2026-12-05","deal":"FDE - ASU","big":false},{"id":"119c14fe","pa":"Nanditha","pod":"Kiran","d":"2026-12-05","deal":"FDE","big":false}],"paymentCount":27,"psa":null,"slabsOn":false,"week":"Week 2"};
+let demoState = null;
+function demoLive() {
+  if (!demoState) { demoState = JSON.parse(JSON.stringify(DEMO_BASE)); demoState.slabsOn = false; demoState.psa = null; demoState.generatedAt = Date.now(); }
+  const cfg = mergeCfg(store.get('spl_demo_cfg', null));
+  return { data: JSON.parse(JSON.stringify(demoState)), cfg, src: 'demo' };
+}
+function demoSim() {            // fake a payment so celebrations can be previewed
+  if (!demoState) return;
+  const d = demoState, cand = d.pas.filter(p => p.mtd < 1.4);
+  const p = cand[Math.floor(Math.random() * cand.length)]; if (!p) return;
+  const gain = 0.05 + Math.random() * 0.2;
+  p.mtd = +(p.mtd + gain).toFixed(4); p.full = +(p.full + gain * d.daysPassed / d.daysInMonth).toFixed(4);
+  const po = d.pods.find(x => x.n === p.pod); if (po) { po.mtd = +(po.mtd + gain / 6).toFixed(4); po.full = +(po.full + gain / 6 * 7 / 31).toFixed(4); }
+  [...d.pas].sort((a, b) => b.mtd - a.mtd).forEach((x, i) => x.rr = i + 1);
+  d.payments.push({ id: 'demo' + Date.now(), pa: p.n, pod: p.pod, d: d.today, deal: 'EdgeUp', big: Math.random() < .25 });
+}
+async function demoAdmin(action, extra) {
+  if (action === 'auth') return { ok: true };
+  if (action === 'getAdminConfig') return { ok: true, config: Object.assign({}, mergeCfg(store.get('spl_demo_cfg', null)), { incentives: Object.assign({ enabled: false, slabs: [{ usd: 3500, reward: 15000 }, { usd: 5000, reward: 25000 }, { usd: 7500, reward: 35000 }, { usd: 9000, reward: 42000 }, { usd: 10500, reward: 50000 }] }, (store.get('spl_demo_cfg', {}) || {}).incentives), psa: Object.assign({ enabled: false, label: 'PSA Team', names: [], metric: 'revenue', target: 0, dealContains: 'L10X' }, (store.get('spl_demo_cfg', {}) || {}).psa) }), live: demoLive().data };
+  if (action === 'saveConfig') { const c = extra.config; c.rev = (store.get('spl_demo_cfg', {}) || {}).rev + 1 || 1; c.command = (store.get('spl_demo_cfg', {}) || {}).command; store.set('spl_demo_cfg', c); return { ok: true, config: c }; }
+  if (action === 'command') { const c = store.get('spl_demo_cfg', null) || mergeCfg(null); c.command = { id: Date.now(), type: extra.type, payload: extra.payload || {} }; store.set('spl_demo_cfg', c); return { ok: true }; }
+  if (action === 'pushNow') return { ok: true, result: 'demo mode: nothing pushed' };
+  return { ok: false, error: 'demo' };
+}
+
+/* ================================================================
+   MODEL HELPERS
+   ================================================================ */
+function rankOf(arr) {
+  const s = [...arr].sort((a, b) => (b.mtd - a.mtd) || (b.full - a.full) || String(a.n).localeCompare(b.n));
+  const m = {}; s.forEach((x, i) => m[x.n] = i + 1); return { sorted: s, map: m };
+}
+function teamOf(pod) {
+  const k = (S.cfg.podTeams || {})[pod]; if (k && FR[k]) return FR[k];
+  const names = (S.data ? S.data.pods : []).map(p => p.n); const i = Math.max(0, names.indexOf(pod));
+  return FR_LIST[i % FR_LIST.length];
+}
+const cssv = t => `--c1:${t.c1};--c2:${t.c2};--cink:${t.ink}`;
+const badge = (t, s) => `<div class="bdg" style="${cssv(t)};--s:${s || 60}px">${esc(t.s)}</div>`;
+function mix(hex, k) { // darken towards black
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`;
+}
+function ring(p, size, stroke, t, big, small) {
+  const r = (size - stroke) / 2, C = 2 * Math.PI * r, v = Math.min(1, Math.max(0, p));
+  const hit = p >= 1;
+  return `<div class="ringbox" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" style="transform:rotate(-90deg)">
+   <defs><linearGradient id="rg${size}${t.k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hit ? '#35f08a' : t.c1}"/><stop offset="1" stop-color="${hit ? '#ffcf3f' : t.c2}"/></linearGradient></defs>
+   <circle class="ring-bg" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${stroke}"/>
+   <circle class="ring-fg" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#rg${size}${t.k})" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - v)}"/></svg>
+   <div class="mid"><b style="font-size:${size * .3}px" data-count="${pc(p)}">0%</b><small>${esc(small || '')}</small></div></div>`;
+}
+function animateIn(root) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $$('[data-off]', root).forEach(e => e.style.strokeDashoffset = e.dataset.off);
+    $$('[data-w]', root).forEach(e => e.style.width = e.dataset.w + '%');
+    $$('[data-l]', root).forEach(e => e.style.left = e.dataset.l + '%');
+    $$('[data-h]', root).forEach(e => e.style.height = e.dataset.h + '%');
+  }));
+  $$('[data-count]', root).forEach(e => {
+    const to = +e.dataset.count, t0 = performance.now(), d = 1300;
+    (function f(t) { const k = Math.min(1, (t - t0) / d), v = Math.round(to * (1 - Math.pow(1 - k, 3))); e.textContent = v + '%'; if (k < 1) requestAnimationFrame(f); })(t0);
+  });
+}
+const barW = p => Math.min(120, p * 100) / 1.2;
+
+/* ================================================================
+   SOUND (synthesised, no files)
+   ================================================================ */
+const Snd = {
+  ctx: null, on: true,
+  init() { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  tone(f, t, d, type, v, to) {
+    if (!this.ctx || !this.on) return; const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, c.currentTime + t); if (to) o.frequency.exponentialRampToValueAtTime(to, c.currentTime + t + d);
+    g.gain.setValueAtTime(0.0001, c.currentTime + t); g.gain.exponentialRampToValueAtTime(v || .2, c.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t + d);
+    o.connect(g); g.connect(c.destination); o.start(c.currentTime + t); o.stop(c.currentTime + t + d + .05);
+  },
+  noise(t, d, v, hp) {
+    if (!this.ctx || !this.on) return; const c = this.ctx, n = c.sampleRate * d, b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hp || 1800;
+    s.buffer = b; g.gain.value = v || .15; s.connect(f); f.connect(g); g.connect(c.destination); s.start(c.currentTime + t);
+  },
+  pay(big) { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * .09, .35, 'triangle', .22)); this.tone(1568, .4, .6, 'sine', .2); this.tone(2093, .5, .6, 'sine', .12); this.noise(.1, 1.8, .12, 2400); if (big) { this.tone(196, 0, 1, 'sawtooth', .12, 392); this.noise(.5, 2.4, .12, 1200); } },
+  ms() { [392, 494, 587, 784].forEach((f, i) => this.tone(f, i * .12, .5, 'square', .1)); this.tone(784, .55, 1, 'sawtooth', .12); this.noise(.3, 2, .1, 1500); },
+  rank() { this.tone(300, 0, .6, 'sawtooth', .1, 1200); this.tone(600, .5, .4, 'triangle', .15, 1400); this.noise(0, .7, .1, 3000); },
+  lead() { [330, 392, 523, 659, 784].forEach((f, i) => this.tone(f, i * .1, .6, 'square', .09)); this.noise(.2, 2.5, .12, 1000); }
+};
+
+/* ================================================================
+   CONFETTI / FIREWORKS (canvas)
+   ================================================================ */
+const FX = {
+  cv: null, cx: null, ps: [], run: false,
+  init(cv) { this.cv = cv; this.cx = cv.getContext('2d'); cv.width = 1920; cv.height = 1080; },
+  confetti(cols, n, x, y, spread) {
+    for (let i = 0; i < n; i++) { const a = (-90 + (Math.random() - .5) * (spread || 140)) * Math.PI / 180, v = 12 + Math.random() * 20;
+      this.ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .42, w: 10 + Math.random() * 12, h: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .5, c: cols[i % cols.length], life: 200 + Math.random() * 100, t: 'c' }); }
+    this.go();
+  },
+  burst(cols, x, y, n) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 11;
+      this.ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .12, w: 4, h: 4, r: 0, vr: 0, c: cols[i % cols.length], life: 70 + Math.random() * 40, t: 'f' }); }
+    this.go();
+  },
+  rain(cols, n) { for (let i = 0; i < n; i++) this.ps.push({ x: Math.random() * 1920, y: -40 - Math.random() * 400, vx: (Math.random() - .5) * 3, vy: 4 + Math.random() * 6, g: .05, w: 10 + Math.random() * 10, h: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[i % cols.length], life: 400, t: 'c' }); this.go(); },
+  go() { if (this.run) return; this.run = true; requestAnimationFrame(() => this.step()); },
+  step() {
+    const c = this.cx; c.clearRect(0, 0, 1920, 1080);
+    this.ps = this.ps.filter(p => p.life > 0 && p.y < 1200);
+    for (const p of this.ps) {
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.vx *= p.t === 'f' ? .985 : .992; p.r += p.vr; p.life--;
+      c.globalAlpha = Math.min(1, p.life / 40); c.fillStyle = p.c;
+      if (p.t === 'c') { c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 2); c.restore(); }
+      else { c.beginPath(); c.arc(p.x, p.y, 3.2, 0, 7); c.fill(); }
+    }
+    c.globalAlpha = 1;
+    if (this.ps.length) requestAnimationFrame(() => this.step()); else { this.run = false; c.clearRect(0, 0, 1920, 1080); }
+  }
+};
+
+/* ================================================================
+   TV DISPLAY
+   ================================================================ */
+const TV = { frames: [], idx: -1, timer: null, busy: false, queue: [], seen: null, fired: null, prev: null, pin: null, lastMot: Date.now(), motI: store.get('spl_moti', 0), started: false, curId: '' };
+
+function tvShell() {
+  document.body.className = 'tv';
+  $('#root').innerHTML = `<div id="stage">
+    <div id="hd"></div><div id="slide"></div>
+    <div id="tk"><div class="tag">LIVE</div><div class="run" id="run"></div></div>
+    <div id="ov"></div><canvas id="fx"></canvas>
+    <div id="start"><h2>SPL Sales League</h2><p>Click once to start the show with sound</p><button id="go">START SHOW</button></div></div>`;
+  FX.init($('#fx'));
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; };
+  fit(); addEventListener('resize', fit);
+  $('#go').onclick = async () => { Snd.init(); Snd.on = !!S.cfg.sound; $('#start').remove(); try { await document.documentElement.requestFullscreen(); } catch (e) {} Snd.tone(660, 0, .3, 'triangle', .15); Snd.tone(990, .1, .4, 'triangle', .15); };
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'n') TV.advance(); else if (e.key === 'ArrowLeft') { TV.idx = Math.max(-1, TV.idx - 2); TV.advance(); }
+    else if (e.key === 'f') document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else if (e.key === 'm') { Snd.muted = !Snd.muted; Snd.on = !!S.cfg.sound && !Snd.muted; }
+    else if (e.key === 'c') TV.command({ id: Date.now(), type: 'celebrate', payload: { kind: 'pay' } });
+  });
+}
+
+function renderHeader() {
+  const c = S.cfg, d = S.data;
+  const logo = c.logoUrl ? `<img class="logo" src="${esc(c.logoUrl)}" alt="">` : `<div class="crest disp">S</div>`;
+  const wk = d.league && d.league.over ? 'FINAL' : (d.week || '').toUpperCase();
+  const left = d.league ? d.league.daysLeft : 0;
+  $('#hd').innerHTML = `${logo}<div><div class="ttl disp">${esc(c.title)}</div><div class="sub">${esc(c.subtitle)}</div></div><div class="sp"></div>
+    <div class="chip"><b>${esc(wk || '-')}</b><small>Current week</small></div>
+    <div class="chip hot"><b>${d.league && d.league.over ? 'DONE' : left}</b><small>${d.league && d.league.over ? 'League over' : 'Days to final'}</small></div>
+    <div class="chip"><b>${d.company ? pc(d.company.mtd) + '%' : '-'}</b><small>Company MTD</small></div>
+    <div class="live ${S.src === 'live' ? '' : 'off'}"><i></i>${S.src === 'live' ? 'LIVE' : S.src === 'github' ? 'GITHUB' : 'DEMO'}</div>`;
+}
+
+/* ---------- slide builders: return {html, sec} ---------- */
+function stitle(k, h, d) { return `<div class="st"><div><div class="k">${esc(k)}</div><h1>${esc(h)}</h1></div><div class="d">${esc(d || '')}</div></div>`; }
+
+function towerRow(i, name, sub, t, p, extra, mod) {
+  const cls = (i <= 3 ? ' p' + i : '') + (mod ? ' ' + mod : '');
+  return `<div class="tr${cls}${p >= 1 ? ' hit' : ''}" style="${cssv(t)}"><div class="pos">${i}</div>${badge(t, 54)}
+    <div class="nm">${esc(name)}<small>${esc(sub)}</small></div>
+    <div class="bar"><i data-w="${barW(p)}"></i><b></b></div>
+    <div class="pc">${pc(p)}%${extra ? `<small>${extra}</small>` : ''}</div></div>`;
+}
+
+const SL = {
+  bestPod(d) {
+    const R = rankOf(d.pods); if (!R.sorted.length) return null;
+    const top = R.sorted[0], t = teamOf(top.n);
+    const rows = R.sorted.map((p, i) => { const tt = teamOf(p.n); return towerRow(i + 1, tt.name, 'POD ' + p.n, tt, p.mtd, 'MONTH ' + pc(p.full) + '%', 'big'); }).join('');
+    return `${stitle('Highest target achievement %', 'Best POD', 'White line = 100% of MTD target')}
+     <div class="cols"><div class="panel hero" style="${cssv(t)}"><div class="pitch"></div>
+       <div class="lbl">LEADING THE LEAGUE</div>${badge(t, 150)}<div class="tn">${esc(t.name)}</div><div class="pn">POD ${esc(top.n)}</div>
+       <div style="margin-top:auto">${ring(top.mtd, 270, 24, t, 0, 'MTD target')}</div></div>
+      <div style="flex:1;padding-top:4px">${rows}</div></div>`;
+  },
+  bestPa(d) {
+    let by = d.pas.filter(p => p.rr > 0).sort((a, b) => a.rr - b.rr);
+    if (by.length < 3) by = [...d.pas].sort((a, b) => b.mtd - a.mtd);
+    if (!by.length) return null;
+    const lab = ['BEST PA', 'RUNNER-UP', 'CHASING'], order = [1, 0, 2];
+    const pod = order.filter(i => by[i]).map(i => { const p = by[i], t = teamOf(p.pod);
+      return `<div class="pcard r${i + 1}" style="${cssv(t)}"><div class="tagl">${lab[i]}</div>${badge(t, 80)}<div class="big">${esc(p.n)}</div><div class="pp">${esc(t.name)} · POD ${esc(p.pod)}</div>
+        <div class="num"><span data-count="${pc(p.mtd)}">0%</span><small>MTD TARGET</small></div></div>`; }).join('');
+    const next = by.slice(3, 6).map((p, i) => { const t = teamOf(p.pod); return towerRow(i + 4, p.n, t.name + ' · POD ' + p.pod, t, p.mtd); }).join('');
+    return `${stitle('Highest revenue · SPL competition', 'Best PA', 'Live race to 20 Dec')}<div class="podium">${pod}</div><div style="margin-top:14px">${next}</div>`;
+  },
+  paBoard(d) {
+    const R = rankOf(d.pas).sorted, per = 10, pages = Math.ceil(R.length / per), out = [];
+    for (let g = 0; g < pages; g++) {
+      const rows = R.slice(g * per, g * per + per).map((p, i) => { const t = teamOf(p.pod); return towerRow(g * per + i + 1, p.n, t.name + ' · POD ' + p.pod, t, p.mtd, 'MONTH ' + pc(p.full) + '%', 'cmp'); }).join('');
+      out.push(`${stitle('Target completion % · MTD', 'PA League Table', 'Page ' + (g + 1) + ' / ' + pages)}<div>${rows}</div>`);
+    }
+    return out;
+  },
+  podBoard(d) {
+    const R = rankOf(d.pods);
+    const lanes = R.sorted.map((p, i) => { const t = teamOf(p.n), gap = pc(p.mtd) - 100;
+      return `<div class="lane" style="${cssv(t)}"><div class="pos">${i + 1}</div>${badge(t, 56)}<div class="nm">${esc(t.name)}<small>POD ${esc(p.n)} · ${gap >= 0 ? gap + ' PTS AHEAD' : (-gap) + ' PTS TO TARGET'}</small></div>
+        <div class="track"><i data-w="${barW(p.mtd)}"></i><div class="fin"></div><div class="car" data-l="${barW(p.mtd)}">${badge(t, 46)}</div></div><div class="pc">${pc(p.mtd)}%</div></div>`; }).join('');
+    return `${stitle('MTD target achievement', 'POD Race Track', 'Chequered flag = 100% of MTD target')}<div style="margin-top:6px">${lanes}</div>`;
+  },
+  managers(d) {
+    const co = d.company || { mtd: 0, full: 0 }, t = { k: 'CO', c1: '#35e0ff', c2: '#ffcf3f', ink: '#08111f', s: 'ALL', name: 'Company' };
+    const R = rankOf(d.mgrs);
+    const rows = R.sorted.map((m, i) => { const mp = d.pods.filter(p => p.mgr === m.n), tt = mp.length === 1 ? teamOf(mp[0].n) : { k: 'MG' + i, c1: '#35e0ff', c2: '#ffcf3f', ink: '#08111f', s: m.n.slice(0, 3).toUpperCase(), name: m.n };
+      return towerRow(i + 1, 'Manager ' + m.n, 'SHARE OF COMPANY ' + pc(m.sh) + '%', tt, m.mtd, 'MONTH ' + pc(m.full) + '%'); }).join('');
+    return `${stitle('Manager leaderboard', 'Company Contribution', 'White line = 100% of MTD target')}
+     <div class="cols"><div class="panel hero" style="${cssv(t)}"><div class="lbl">WHOLE COMPANY</div><div style="margin-top:40px">${ring(co.mtd, 420, 34, t, 0, 'MTD target')}</div>
+       <div class="pn" style="margin-top:26px;font-size:30px">Month target · ${pc(co.full)}%</div></div><div style="flex:1;padding-top:6px">${rows}</div></div>`;
+  },
+  weekly(d) {
+    if (!d.weekly || !d.weekly.length) return null;
+    const day = +String(d.today).slice(8); let blk = null;
+    d.weekly.forEach(w => { const m = w.label.match(/(\d+)\s*[-–]\s*(\d+)/); if (m && day >= +m[1] && day <= +m[2]) blk = w; });
+    if (!blk) blk = d.weekly[0];
+    const rows = [...blk.rows].sort((a, b) => b.pct - a.pct).map((m, i) => {
+      const mp = d.pods.filter(p => p.mgr === m.n), t = mp.length === 1 ? teamOf(mp[0].n) : { k: 'WM' + i, c1: '#35e0ff', c2: '#ffcf3f', ink: '#08111f', s: m.n.slice(0, 3).toUpperCase() };
+      return towerRow(i + 1, 'Manager ' + m.n, 'WEEKLY TARGET', t, m.pct); }).join('');
+    const tot = blk.total ? blk.total.pct : 0;
+    return `${stitle(d.week || 'This week', 'Week Tracker', blk.label)}
+      <div class="cols"><div class="panel hero" style="--c1:#ffcf3f;--c2:#ff8a1f">${'<div class="lbl">COMPANY · THIS WEEK</div>'}${ring(tot, 360, 30, { k: 'WK', c1: '#ffcf3f', c2: '#ff8a1f' }, 0, 'Weekly target')}</div>
+      <div style="flex:1;padding-top:6px">${rows}</div></div>`;
+  },
+  daily(d) {
+    const cfg = S.cfg, map = {}; (d.daily || []).forEach(x => map[x.d] = x.pct);
+    const days = []; let cur = new Date(cfg.leagueStart + 'T00:00:00Z'); const end = new Date(cfg.leagueEnd + 'T00:00:00Z');
+    while (cur <= end && days.length < 31) { days.push(cur.toISOString().slice(0, 10)); cur = new Date(cur.getTime() + 864e5); }
+    const mx = 1.5, cols = days.map(k => {
+      const has = Object.prototype.hasOwnProperty.call(map, k), v = map[k] || 0, fut = k > d.today || !has;
+      const cls = fut ? 'fut' : v >= 1 ? '' : v >= .6 ? 'lo' : 'vlo', h = fut ? 1.5 : Math.max(1.5, Math.min(100, v / mx * 100));
+      return `<div class="dcol ${cls}${k === d.today ? ' today' : ''}"><div class="v" style="bottom:calc(${h}% + 6px)">${fut ? '' : pc(v) + '%'}</div><i data-h="${h}"></i><div class="dl">${+k.slice(8)}</div></div>`; }).join('');
+    const hit = (d.daily || []).filter(x => x.pct >= 1).length;
+    return `${stitle('Daily revenue vs daily run-rate', 'Daily Trend', hit + ' of ' + (d.daily || []).length + ' days at or above 100%')}
+      <div class="panel"><div class="dayw"><div class="plot"><div class="drr" style="bottom:${100 / mx}%"><span>100% DAILY RUN-RATE</span></div>${cols}</div></div></div>`;
+  },
+  psa(d) {
+    if (!d.psa || !d.psa.items.length) return null;
+    const t = { k: 'PSA', c1: '#b36bff', c2: '#35e0ff', ink: '#fff', s: 'PSA', name: d.psa.label };
+    const rows = [...d.psa.items].sort((a, b) => b.pct - a.pct).slice(0, 10).map((p, i) => towerRow(i + 1, p.n, d.psa.label, t, p.pct, '', 'cmp')).join('');
+    return `${stitle('Target completion %', d.psa.label, 'L10X race')}<div>${rows}</div>`;
+  },
+  slabs(d) {
+    if (!d.slabsOn) return null;
+    const list = [...d.pas].filter(p => p.slab).sort((a, b) => (b.slab.lvl - a.slab.lvl) || (b.slab.next - a.slab.next)).slice(0, 10);
+    const rows = list.map((p, i) => { const t = teamOf(p.pod), s = p.slab, pips = Array.from({ length: s.of }, (_, k) => `<u class="${k < s.lvl ? 'on' : ''}"></u>`).join('');
+      return `<div class="tr cmp${i < 3 ? ' p' + (i + 1) : ''}" style="${cssv(t)}"><div class="pos">${i + 1}</div>${badge(t, 48)}<div class="nm">${esc(p.n)}<small>SLAB ${s.lvl} OF ${s.of}</small></div><div class="pips">${pips}</div><div class="pc">${s.lvl >= s.of ? 'MAX' : pc(s.next) + '%'}<small>${s.lvl >= s.of ? '' : 'TO NEXT SLAB'}</small></div></div>`; }).join('');
+    return `${stitle('Weekly slabs', 'Slab Ladder', d.week)}<div>${rows}</div>`;
+  },
+  countdown(d) {
+    const co = d.company || { mtd: 0 }, t = { k: 'CD', c1: '#ff3b4e', c2: '#ffcf3f', ink: '#fff' };
+    const over = d.league && d.league.over;
+    return `<div class="mot"><div class="k">${over ? 'THE FINAL WHISTLE HAS BLOWN' : 'COUNTDOWN TO THE FINAL WHISTLE'}</div>
+      <div class="q" style="font-size:330px;line-height:.8">${over ? 'FINAL' : d.league.daysLeft}</div>
+      <div class="disp" style="font-size:64px;color:var(--gold);letter-spacing:.2em;margin:6px 0 26px">${over ? 'STANDINGS' : (d.league.daysLeft === 1 ? 'DAY LEFT' : 'DAYS LEFT')} · ${esc(S.cfg.leagueEnd)}</div>
+      <div style="display:flex;gap:60px;align-items:center">${ring(co.mtd, 240, 22, t, 0, 'Company MTD')}</div></div>`;
+  },
+  motivation() {
+    const L = S.cfg.motivationLines && S.cfg.motivationLines.length ? S.cfg.motivationLines : MOTIV;
+    const q = L[TV.motI % L.length]; TV.motI++; store.set('spl_moti', TV.motI);
+    const t = FR_LIST[TV.motI % FR_LIST.length];
+    return `<div class="mot" style="${cssv(t)}"><div class="k">KEEP PUSHING</div><div class="q">${esc(q)}</div></div>`;
+  }
+};
+
+TV.build = function () {
+  const d = S.data, cfg = S.cfg, out = [], over = d.league && d.league.over;
+  for (const s of cfg.slides) {
+    if (!s.on || !SL[s.id]) continue;
+    if (over && !['bestPod', 'bestPa', 'paBoard', 'podBoard', 'countdown'].includes(s.id)) continue;
+    if (s.id === 'psa' && !(cfg.psa && cfg.psa.enabled)) continue;
+    if (s.id === 'slabs' && !(cfg.incentives && cfg.incentives.enabled && d.slabsOn)) continue;
+    let r; try { r = SL[s.id](d); } catch (e) { console.error(s.id, e); r = null; }
+    if (!r) continue;
+    const arr = Array.isArray(r) ? r : [r], per = Array.isArray(r) ? Math.max(8, Math.round(s.sec / arr.length)) : s.sec;
+    arr.forEach(h => out.push({ id: s.id, html: h, sec: per }));
+  }
+  return out;
+};
+
+TV.show = function (f) {
+  const host = $('#slide'), old = $('.sl', host), el = document.createElement('div');
+  el.className = 'sl'; el.innerHTML = f.html; TV.curId = f.id;
+  if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 450); }
+  host.appendChild(el); animateIn(el);
+};
+
+TV.advance = function () {
+  clearTimeout(TV.timer);
+  if (TV.busy || !S.data) return;
+  const cfg = S.cfg, now = Date.now();
+  let f = null;
+  if (now - TV.lastMot >= cfg.motivationEveryMin * 60000 && !(TV.pin && TV.pin.until > now)) {
+    TV.lastMot = now; f = { id: 'motivation', html: SL.motivation(), sec: cfg.motivationSec };
+  } else {
+    let frames = TV.build();
+    if (TV.pin && TV.pin.until > now) { const only = frames.filter(x => x.id === TV.pin.id); if (only.length) frames = only; else TV.pin = null; }
+    else if (TV.pin) TV.pin = null;
+    if (!frames.length) { TV.timer = setTimeout(TV.advance, 5000); return; }
+    TV.idx = (TV.idx + 1) % frames.length; f = frames[TV.idx];
+    if (TV.pin && TV.pin.until > now) { TV.idx = TV.idx % frames.length; }
+  }
+  TV.show(f); TV.timer = setTimeout(TV.advance, f.sec * 1000);
+};
+
+/* ---------- ticker ---------- */
+function renderTicker() {
+  const d = S.data, items = [];
+  d.payments.slice(-8).reverse().forEach(p => { const t = teamOf(p.pod); items.push(`<span><em>PAYMENT IN</em>${esc(p.pa)} · ${esc(t.name)}</span>`); });
+  const pr = rankOf(d.pods).sorted[0], ar = d.pas.filter(p => p.rr > 0).sort((a, b) => a.rr - b.rr)[0];
+  if (pr) items.push(`<span><em>BEST POD</em>${esc(teamOf(pr.n).name)} at ${pc(pr.mtd)}% of MTD target</span>`);
+  if (ar) items.push(`<span><em>BEST PA</em>${esc(ar.n)} leads on revenue</span>`);
+  if (d.company) items.push(`<span><em>COMPANY</em>${pc(d.company.mtd)}% of MTD target · ${pc(d.company.full)}% of month</span>`);
+  if (d.league) items.push(`<span><em>CLOCK</em>${d.league.over ? 'League complete' : d.league.daysLeft + ' days to the final whistle'}</span>`);
+  const html = items.join('');
+  const run = $('#run'); if (run.dataset.h === html) return; run.dataset.h = html;
+  run.innerHTML = html + html;
+  const w = run.scrollWidth / 2; run.style.animation = 'none'; void run.offsetWidth;
+  run.style.animation = `tick ${Math.max(30, w / 90)}s linear infinite`;
+  if (!$('#tkcss')) { const st = document.createElement('style'); st.id = 'tkcss'; st.textContent = '@keyframes tick{to{transform:translateX(-50%)}}'; document.head.appendChild(st); }
+}
+
+/* ---------- events: payments, milestones, leaders, rank jumps ---------- */
+function milestones(d) {
+  const L = [], add = (key, title, text, pod, kind) => L.push({ key, title, text, pod, kind });
+  d.pas.forEach(p => {
+    if (p.mtd >= 1) add('pa:m100:' + p.n, 'MTD TARGET SMASHED', p.n + ' is at 100% of the MTD target', p.pod, 'ms');
+    [[.5, 'HALFWAY HOME'], [.75, 'THREE QUARTERS DONE'], [1, 'MONTH TARGET DONE']].forEach(([v, t]) => { if (p.full >= v) add('pa:f' + v * 100 + ':' + p.n, t, p.n + ' crosses ' + v * 100 + '% of the month target', p.pod, 'ms'); });
+    if (p.slab && p.slab.lvl > 0) add('slab:' + d.week + ':' + p.n + ':' + p.slab.lvl, 'SLAB ' + p.slab.lvl + ' UNLOCKED', p.n + ' reaches weekly slab ' + p.slab.lvl + ' of ' + p.slab.of, p.pod, 'ms');
+  });
+  d.pods.forEach(p => {
+    if (p.mtd >= 1) add('pod:m100:' + p.n, 'POD ON TARGET', teamOf(p.n).name + ' hits 100% of the MTD target', p.n, 'pod');
+    [[.5, 'POD HALFWAY'], [.75, 'POD AT 75%'], [1, 'POD MONTH TARGET']].forEach(([v, t]) => { if (p.full >= v) add('pod:f' + v * 100 + ':' + p.n, t, teamOf(p.n).name + ' crosses ' + v * 100 + '% of the month target', p.n, 'pod'); });
+  });
+  if (d.company) {
+    if (d.company.mtd >= 1) add('co:m100', 'COMPANY ON TARGET', 'The whole company hits 100% of the MTD target', '', 'co');
+    [.25, .5, .75, 1].forEach(v => { if (d.company.full >= v) add('co:f' + v * 100, 'COMPANY MILESTONE', 'The company crosses ' + v * 100 + '% of the month target', '', 'co'); });
+  }
+  return L;
+}
+TV.baseline = function () {
+  const d = S.data;
+  const seen = store.get('spl_seen', null);
+  TV.seen = new Set(seen || d.payments.map(p => p.id));
+  if (!seen) store.set('spl_seen', [...TV.seen]);
+  const fired = store.get('spl_fired', null);
+  TV.fired = new Set(fired || milestones(d).map(m => m.key));
+  if (!fired) store.set('spl_fired', [...TV.fired]);
+};
+TV.detect = function (prev, d) {
+  const ev = [];
+  const fresh = d.payments.filter(p => !TV.seen.has(p.id));
+  fresh.forEach(p => TV.seen.add(p.id));
+  store.set('spl_seen', [...TV.seen].slice(-500));
+  const stale = fresh.length > 8;                      // TV was off for a while: do not replay history
+  const pr = rankOf(prev.pas), nr = rankOf(d.pas), ppr = rankOf(prev.pods), npr = rankOf(d.pods);
+  const mkP = (p) => ({ t: 'pay', pa: p.pa, pod: p.pod, big: p.big, now: (d.pas.find(x => x.n === p.pa) || {}).mtd || 0 });
+  if (!stale) fresh.forEach(p => ev.push(mkP(p)));
+  const ms = milestones(d).filter(m => !TV.fired.has(m.key));
+  ms.forEach(m => TV.fired.add(m.key)); store.set('spl_fired', [...TV.fired]);
+  if (!stale) ms.slice(0, 6).forEach(m => ev.push(Object.assign({ t: 'ms' }, m)));
+  // new leaders
+  const bp0 = ppr.sorted[0], bp1 = npr.sorted[0]; if (bp0 && bp1 && bp0.n !== bp1.n) ev.push({ t: 'lead', what: 'BEST POD', name: teamOf(bp1.n).name, pod: bp1.n, from: teamOf(bp0.n).name });
+  const a0 = prev.pas.find(p => p.rr === 1), a1 = d.pas.find(p => p.rr === 1); if (a0 && a1 && a0.n !== a1.n) ev.push({ t: 'lead', what: 'BEST PA', name: a1.n, pod: a1.pod, from: a0.n });
+  // rank jump scenes for payers
+  const done = {};
+  if (!stale) fresh.forEach(p => {
+    if (done[p.pa]) return; done[p.pa] = 1;
+    const pa0 = pr.map[p.pa], pa1 = nr.map[p.pa], po0 = ppr.map[p.pod], po1 = npr.map[p.pod];
+    const paUp = pa0 && pa1 && pa1 < pa0, poUp = po0 && po1 && po1 < po0;
+    if (paUp || poUp) ev.push({ t: 'rank', pa: p.pa, pod: p.pod, pa0, pa1, po0, po1, paUp, poUp, prev, cur: d });
+  });
+  const order = { pay: 1, ms: 2, lead: 3, rank: 4 };
+  ev.sort((a, b) => order[a.t] - order[b.t]);
+  return ev.slice(0, 12);
+};
+
+TV.enqueue = function (list) { TV.queue.push(...list); TV.pump(); };
+TV.pump = async function () {
+  if (TV.busy || !TV.queue.length) return;
+  TV.busy = true; clearTimeout(TV.timer);
+  while (TV.queue.length) { const e = TV.queue.shift(); try { await TV.play(e); } catch (x) { console.error(x); } }
+  TV.busy = false; TV.advance();
+};
+
+TV.play = async function (e) {
+  const ov = $('#ov'); ov.style.display = 'block';
+  const t = teamOf(e.pod || (S.data.pods[0] || {}).n), cols = [t.c1, t.c2, '#ffffff', '#ffcf3f'];
+  const bgc = mix(t.c1, .42); let html = '', dur = 8000;
+  const callouts = ['GOOOAL!', 'SIXER!', 'FASTEST LAP!', 'WHAT A STRIKE!', 'PURPLE SECTOR!', 'BOX BOX, WINNER!', 'HAT-TRICK ENERGY!'];
+  const bigs = ['MAXIMUM!', 'GRAND SLAM DEAL!', 'ABSOLUTE SCREAMER!'];
+  if (e.t === 'pay') {
+    const co = e.big ? bigs[Math.floor(Math.random() * bigs.length)] : callouts[Math.floor(Math.random() * callouts.length)];
+    html = `<div class="cele" style="${cssv(t)};--bgc:${bgc}"><div class="rays"></div><div class="ct">${e.big ? 'BIG PAYMENT RECEIVED' : 'PAYMENT RECEIVED'}</div>
+      <div class="cn">${esc(e.pa)}</div><div class="cm">${badge(t, 90)}<div>${esc(t.name)}<small>POD ${esc(e.pod)}</small></div></div>
+      <div class="cb">${co}</div><div class="cr">now at <b>${pc(e.now)}%</b> of MTD target</div></div>`;
+    dur = e.big ? 10500 : 8000; Snd.pay(e.big);
+    FX.confetti(cols, e.big ? 220 : 130, 560, 1000, 90); FX.confetti(cols, e.big ? 220 : 130, 1360, 1000, 90);
+    setTimeout(() => FX.burst(cols, 960, 380, 120), 900); if (e.big) { setTimeout(() => FX.burst(cols, 520, 300, 120), 1700); setTimeout(() => FX.burst(cols, 1400, 280, 120), 2400); setTimeout(() => FX.rain(cols, 120), 3000); }
+  } else if (e.t === 'ms') {
+    html = `<div class="cele" style="${cssv(t)};--bgc:${bgc}"><div class="rays"></div><div class="ct">ACHIEVEMENT UNLOCKED</div>
+      <div style="font-size:150px;line-height:1;margin:0">🏆</div><div class="cn" style="font-size:130px">${esc(e.title)}</div>
+      <div class="cm" style="font-size:58px">${e.pod ? badge(t, 80) : ''}<div>${esc(e.text)}</div></div></div>`;
+    dur = 7000; Snd.ms(); FX.confetti(cols, 160, 960, 1000, 120); setTimeout(() => FX.burst(cols, 700, 340, 100), 700); setTimeout(() => FX.burst(cols, 1220, 340, 100), 1200);
+  } else if (e.t === 'lead') {
+    html = `<div class="cele" style="${cssv(t)};--bgc:${bgc}"><div class="rays"></div><div class="ct">NEW ${esc(e.what)}</div><div class="cn" style="font-size:190px">${esc(e.name)}</div>
+      <div class="cm">${badge(t, 90)}<div>${e.what === 'BEST POD' ? 'POD ' + esc(e.pod) : esc(e.pod)}<small>OVERTAKES ${esc(e.from)}</small></div></div><div class="cb">POLE POSITION!</div></div>`;
+    dur = 8000; Snd.lead(); FX.confetti(cols, 200, 960, 1000, 130); setTimeout(() => FX.rain(cols, 140), 800);
+  } else if (e.t === 'rank') {
+    html = rankScene(e, t); dur = 8500; Snd.rank(); setTimeout(() => FX.confetti(cols, 80, 960, 1000, 100), 1900);
+  }
+  ov.innerHTML = html; const c = $('.cele', ov);
+  if (e.t === 'rank') runRank(ov, e);
+  await sleep(dur - 450); c.classList.add('out'); await sleep(450); ov.style.display = 'none'; ov.innerHTML = '';
+};
+
+function rankScene(e, t) {
+  const panel = (title, id) => `<div class="rkc"><h3>${title}</h3><div class="rkl" id="${id}"></div></div>`;
+  return `<div class="cele rk" style="${cssv(t)};--bgc:${mix(t.c1, .3)}"><div class="ct">RANK UPDATE</div><div class="rkp">${e.paUp || true ? panel('PA league table', 'rkpa') : ''}${e.poUp ? panel('POD league table', 'rkpo') : ''}</div></div>`;
+}
+function runRank(ov, e) {
+  const build = (host, arrP, arrC, name, isPod) => {
+    const rp = rankOf(arrP), rc = rankOf(arrC), n0 = rp.map[name], n1 = rc.map[name];
+    if (!n0 || !n1) { host.parentNode.remove(); return; }
+    const lo = Math.max(1, Math.min(n0, n1) - 1), hi = Math.min(arrC.length, Math.max(n0, n1) + 1);
+    const names = arrC.map(x => x.n).filter(x => { const a = rp.map[x], b = rc.map[x]; return (a >= lo && a <= hi) || (b >= lo && b <= hi); });
+    const oldOrder = [...names].sort((a, b) => (rp.map[a] || 99) - (rp.map[b] || 99)), newOrder = [...names].sort((a, b) => rc.map[a] - rc.map[b]);
+    const H = 112; host.style.height = names.length * H + 'px';
+    const byN = {}; arrC.forEach(x => byN[x.n] = x);
+    const rows = {};
+    oldOrder.forEach((nm, i) => {
+      const x = byN[nm], tt = teamOf(isPod ? nm : x.pod), r = document.createElement('div');
+      r.className = 'rr'; r.style.cssText = cssv(tt) + `;top:${i * H}px`;
+      const prevPct = (isPod ? e.prev.pods : e.prev.pas).find(q => q.n === nm);
+      r.innerHTML = `<div class="pos">${rp.map[nm] || '-'}</div>${badge(tt, 52)}<div class="nm">${esc(isPod ? tt.name : nm)}</div><div class="pc">${pc(prevPct ? prevPct.mtd : x.mtd)}%</div>${nm === name ? `<div class="jump">▲ ${n0 - n1}</div>` : ''}`;
+      host.appendChild(r); rows[nm] = r;
+    });
+    setTimeout(() => {
+      newOrder.forEach((nm, i) => { const r = rows[nm]; r.style.top = i * H + 'px'; $('.pos', r).textContent = rc.map[nm]; $('.pc', r).textContent = pc(byN[nm].mtd) + '%'; if (nm === name) r.classList.add('mv'); });
+    }, 1400);
+  };
+  build($('#rkpa', ov), e.prev.pas, e.cur.pas, e.pa, false);
+  if (e.poUp) build($('#rkpo', ov), e.prev.pods, e.cur.pods, e.pod, true);
+}
+
+/* ---------- admin -> TV commands ---------- */
+TV.command = function (c) {
+  const p = c.payload || {}, d = S.data; if (!d) return;
+  if (c.type === 'reload') return location.reload();
+  if (c.type === 'resume') { TV.pin = null; TV.advance(); return; }
+  if (c.type === 'next') { TV.advance(); return; }
+  if (c.type === 'slide') {
+    const f = TV.build().filter(x => x.id === p.id);
+    if (p.id === 'motivation') { TV.show({ id: 'motivation', html: SL.motivation(), sec: S.cfg.motivationSec }); clearTimeout(TV.timer); TV.timer = setTimeout(TV.advance, S.cfg.motivationSec * 1000); return; }
+    const raw = SL[p.id] && SL[p.id](d); if (!raw) return;
+    TV.pin = (p.minutes > 0) ? { id: p.id, until: Date.now() + p.minutes * 60000 } : null;
+    TV.idx = Math.max(-1, TV.build().findIndex(x => x.id === p.id) - 1); TV.advance(); return;
+  }
+  if (c.type === 'celebrate') {
+    const pas = [...d.pas], pa = pas.find(x => x.n === p.pa) || pas[Math.floor(Math.random() * pas.length)];
+    if (!pa) return;
+    const kind = p.kind || 'pay', R = rankOf(d.pas);
+    if (kind === 'pay') TV.enqueue([{ t: 'pay', pa: pa.n, pod: pa.pod, big: !!p.big, now: pa.mtd }]);
+    else if (kind === 'ms') TV.enqueue([{ t: 'ms', title: 'MTD TARGET SMASHED', text: pa.n + ' is at 100% of the MTD target', pod: pa.pod }]);
+    else if (kind === 'lead') TV.enqueue([{ t: 'lead', what: 'BEST POD', name: teamOf(pa.pod).name, pod: pa.pod, from: 'the field' }]);
+    else if (kind === 'rank') {
+      const prev = JSON.parse(JSON.stringify(d)), cur = JSON.parse(JSON.stringify(d)), me = cur.pas.find(x => x.n === pa.n);
+      const pm = prev.pas.find(x => x.n === pa.n), ord = R.sorted, idx = ord.findIndex(x => x.n === pa.n), tgt = ord[Math.max(0, idx - 2)];
+      pm.mtd = Math.max(0, me.mtd - 0.12); me.mtd = Math.max(me.mtd, tgt.mtd + 0.001);
+      const a0 = rankOf(prev.pas).map[pa.n], a1 = rankOf(cur.pas).map[pa.n];
+      TV.enqueue([{ t: 'rank', pa: pa.n, pod: pa.pod, pa0: a0, pa1: a1, po0: 0, po1: 0, paUp: true, poUp: false, prev, cur }]);
+    }
+  }
+};
+
+TV.update = function (res) {
+  const first = !S.data, prev = S.data;
+  S.data = res.data; S.cfg = res.cfg; S.src = res.src;
+  Snd.on = !!S.cfg.sound && !Snd.muted;
+  renderHeader(); renderTicker();
+  const cmd = S.cfg.command || { id: 0 };
+  if (first) { TV.baseline(); TV.lastCmd = cmd.id || 0; TV.advance(); return; }
+  const ev = TV.detect(prev, S.data);
+  if (cmd.id && cmd.id !== TV.lastCmd) { TV.lastCmd = cmd.id; if (Date.now() - cmd.id < 120000) TV.command(cmd); }
+  if (ev.length) TV.enqueue(ev);
+};
+TV.poll = async function () {
+  try { const r = await fetchLive(); if (r.src === 'demo' && !TV.demoT) { TV.demoT = setInterval(() => { demoSim(); }, 14000); } TV.update(r); } catch (e) { console.error(e); }
+  setTimeout(TV.poll, 15000);
+};
+TV.pollFast = async function () { // admin commands in demo mode propagate through localStorage quickly
+  if (S.src !== 'demo') return;
+  const cmd = (mergeCfg(store.get('spl_demo_cfg', null)).command) || {};
+  if (cmd.id && cmd.id !== TV.lastCmd) { TV.lastCmd = cmd.id; TV.command(cmd); }
+};
+function startTV() { tvShell(); TV.poll(); setInterval(TV.pollFast, 1500); window.__spl = { TV, S, SL, FX, teamOf, rankOf }; }
+
+/* ================================================================
+   PLAYER PAGE  (?mode=me)  - percentages only
+   ================================================================ */
+function startMe() {
+  document.body.className = 'page';
+  $('#root').innerHTML = `<div class="wrap"><h1>Track my target</h1><p style="color:var(--mut)">Type your name to see how close you are to your target. Only percentages are shown.</p>
+   <div class="card"><label class="f">Your name</label><input type="text" id="q" list="names" placeholder="Start typing your name" autocomplete="off"><datalist id="names"></datalist></div><div id="out"></div></div>`;
+  let refreshT;
+  const render = () => {
+    const d = S.data; if (!d) return;
+    $('#names').innerHTML = [...d.pas.map(p => p.n), ...d.pods.map(p => p.n), ...d.mgrs.map(p => p.n)].filter((v, i, a) => a.indexOf(v) === i).map(n => `<option value="${esc(n)}">`).join('');
+    const q = $('#q').value.trim().toLowerCase(); if (!q) { $('#out').innerHTML = ''; return; }
+    const pa = d.pas.find(p => p.n.toLowerCase() === q), mg = !pa && d.mgrs.find(m => m.n.toLowerCase() === q), po = !pa && !mg && d.pods.find(m => m.n.toLowerCase() === q);
+    const bar = (v, t) => `<div class="pbar" style="${cssv(t)}"><i data-w="${barW(v)}"></i><b></b></div>`;
+    const msg = v => v >= 1 ? 'Target achieved. Keep stretching!' : v >= .8 ? 'So close. One more payment can do it.' : v >= .5 ? 'Past the halfway mark. Keep the follow-ups going.' : 'Every payment moves you forward. Go get the next one.';
+    let h = '';
+    if (pa) {
+      const t = teamOf(pa.pod), pod = d.pods.find(p => p.n === pa.pod), R = rankOf(d.pas), PR = rankOf(d.pods), gap = pc(pa.mtd) - 100;
+      h = `<div class="plr" style="${cssv(t)}"><div class="pbadge">${badge(t, 54)}<div><div class="lab">${esc(t.name)} · POD ${esc(pa.pod)}</div><div class="disp" style="font-size:34px">${esc(pa.n)}</div></div></div>
+        <div class="lab" style="margin-top:14px">MTD target completion</div><div class="big">${pc(pa.mtd)}%</div>${bar(pa.mtd, t)}<p style="color:var(--mut);margin-top:6px">${gap >= 0 ? gap + ' points ahead of the MTD target' : (-gap) + ' points to reach the MTD target'}. ${msg(pa.mtd)}</p></div>
+        <div class="g2"><div class="plr" style="${cssv(t)}"><div class="lab">Month target completion</div><div class="big">${pc(pa.full)}%</div>${bar(pa.full, t)}</div>
+        <div class="plr" style="${cssv(t)}"><div class="lab">Your share of POD results</div><div class="big">${pc(pa.sh)}%</div><p style="color:var(--mut)">of everything ${esc(t.name)} has delivered</p></div></div>
+        <div class="g2"><div class="plr"><div class="lab">Your position in the PA table</div><div class="big">#${R.map[pa.n]} <span style="font-size:28px;color:var(--mut)">of ${d.pas.length}</span></div></div>
+        <div class="plr"><div class="lab">Your POD</div><div class="big">${pod ? pc(pod.mtd) + '%' : '-'}</div><p style="color:var(--mut)">MTD target · position #${PR.map[pa.pod] || '-'} of ${d.pods.length}</p></div></div>`;
+    } else if (mg) {
+      const t = teamOf((d.pods.find(p => p.mgr === mg.n) || {}).n);
+      const mine = d.pas.filter(p => p.mgr === mg.n).sort((a, b) => b.mtd - a.mtd);
+      h = `<div class="plr" style="${cssv(t)}"><div class="lab">Manager</div><div class="disp" style="font-size:34px">${esc(mg.n)}</div><div class="lab" style="margin-top:14px">Team MTD target completion</div><div class="big">${pc(mg.mtd)}%</div>${bar(mg.mtd, t)}</div>
+        <div class="g2"><div class="plr"><div class="lab">Month target completion</div><div class="big">${pc(mg.full)}%</div></div><div class="plr"><div class="lab">Share of company results</div><div class="big">${pc(mg.sh)}%</div></div></div>
+        <div class="plr"><div class="lab">Company</div><div class="big">${d.company ? pc(d.company.mtd) : 0}%</div><p style="color:var(--mut)">of the company MTD target</p></div>
+        <div class="card"><h2>Your PAs</h2><div class="mlist">${mine.map(p => `<div><span>${esc(p.n)}</span><span>${pc(p.mtd)}%</span></div>`).join('')}</div></div>`;
+    } else if (po) {
+      const t = teamOf(po.n), mine = d.pas.filter(p => p.pod === po.n).sort((a, b) => b.mtd - a.mtd);
+      h = `<div class="plr" style="${cssv(t)}"><div class="pbadge">${badge(t, 54)}<div><div class="lab">POD ${esc(po.n)}</div><div class="disp" style="font-size:34px">${esc(t.name)}</div></div></div><div class="lab" style="margin-top:14px">MTD target completion</div><div class="big">${pc(po.mtd)}%</div>${bar(po.mtd, t)}</div>
+        <div class="card"><h2>PAs in this POD</h2><div class="mlist">${mine.map(p => `<div><span>${esc(p.n)}</span><span>${pc(p.mtd)}% · share ${pc(p.sh)}%</span></div>`).join('')}</div></div>`;
+    } else h = `<div class="card">No match yet. Pick your name from the suggestions.</div>`;
+    $('#out').innerHTML = h; animateIn($('#out'));
+  };
+  const load = async () => { try { const r = await fetchLive(); S.data = r.data; S.cfg = r.cfg; S.src = r.src; render(); } catch (e) {} clearTimeout(refreshT); refreshT = setTimeout(load, 30000); };
+  $('#q').addEventListener('input', render);
+  if (qs.get('name')) $('#q').value = qs.get('name');
+  load();
+}
+
+/* ================================================================
+   ADMIN PAGE  (?mode=admin)
+   ================================================================ */
+function startAdmin() {
+  document.body.className = 'page';
+  const saved = (() => { try { return sessionStorage.getItem('spl_pw') || ''; } catch (e) { return ''; } })();
+  $('#root').innerHTML = `<div class="wrap"><h1>SPL Admin</h1><div class="card" id="login"><h2>Sign in</h2><label class="f">Admin password</label><input type="password" id="pw" value="${esc(saved)}"><div class="bar2"><button class="btn pri" id="in">Sign in</button></div><div id="lm" class="er"></div>
+    ${WEB_APP_URL ? '' : '<p class="h" style="margin-top:10px">Preview mode: WEB_APP_URL is empty, so any password works and settings are stored only in this browser.</p>'}</div><div id="panel"></div></div>`;
+  $('#in').onclick = async () => {
+    S.pw = $('#pw').value;
+    try { const r = await adminPost('auth'); if (!r.ok) { $('#lm').textContent = r.error || 'Wrong password'; return; } } catch (e) { $('#lm').textContent = 'Cannot reach the Apps Script web app'; return; }
+    try { sessionStorage.setItem('spl_pw', S.pw); } catch (e) {}
+    $('#login').remove(); loadAdmin();
+  };
+  $('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#in').click(); });
+  if (saved) $('#in').click();
+}
+async function loadAdmin() {
+  const r = await adminPost('getAdminConfig'); if (!r.ok) { alert(r.error); return; }
+  const C = r.config, live = r.live; S.data = live; S.cfg = mergeCfg(C);
+  const pods = live.pods.map(p => p.n), pas = live.pas.map(p => p.n);
+  const frOpts = sel => `<option value="">(auto)</option>` + FR_LIST.map(f => `<option value="${f.k}" ${sel === f.k ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
+  const slideRows = (C.slides || []).map((s, i) => `<div class="srow" data-i="${i}"><input type="checkbox" class="son" ${s.on ? 'checked' : ''}><div><b>${esc(SLIDE_NAMES[s.id] || s.id)}</b><div style="color:var(--mut);font-size:12px">${esc(s.id)}</div></div><input type="number" class="ssec" min="5" max="120" value="${s.sec}"><div class="bar2" style="margin:0"><button class="btn sm up">▲</button><button class="btn sm dn">▼</button></div></div>`).join('');
+  $('#panel').innerHTML = `
+  <div class="card"><h2>Live control of the TV</h2><p class="h">Open the TV page (index.html) on the cast device. These buttons act on it within seconds.</p>
+    <div class="g3" id="showbtns">${Object.keys(SLIDE_NAMES).map(k => `<button class="btn" data-show="${k}">Show: ${esc(SLIDE_NAMES[k])}</button>`).join('')}<button class="btn" data-show="motivation">Show: Motivation</button></div>
+    <label class="f">Hold the chosen slide for (minutes, 0 = play once then continue)</label><input type="number" id="hold" value="0" min="0" max="120">
+    <div class="bar2"><button class="btn" id="resume">Resume auto rotation</button><button class="btn" id="reloadtv">Reload TV page</button></div>
+    <label class="f">Test celebration (plays on the TV)</label>
+    <div class="g3"><select id="tpa">${pas.map(n => `<option>${esc(n)}</option>`).join('')}</select><select id="tkind"><option value="pay">Payment</option><option value="paybig">Big payment</option><option value="ms">Achievement</option><option value="rank">Rank jump</option><option value="lead">New leader</option></select><button class="btn pri" id="tgo">Play on TV</button></div></div>
+  <div class="card"><h2>Slides</h2><p class="h">Tick to show, set seconds, reorder with the arrows. Motivation slide timing is below.</p><div id="slides">${slideRows}</div></div>
+  <div class="card"><h2>Teams (POD to franchise)</h2><p class="h">POD = Sub Pod when present, otherwise the manager. Pick the franchise for each one.</p>
+    ${pods.map(p => `<div class="trow"><div><b>POD ${esc(p)}</b></div><select data-pod="${esc(p)}">${frOpts((C.podTeams || {})[p])}</select><div id="pv-${esc(p)}"></div></div>`).join('')}</div>
+  <div class="card"><h2>League dates and weeks</h2><div class="g3"><div><label class="f">League start</label><input type="date" id="ls" value="${esc(C.leagueStart)}"></div><div><label class="f">League end (hard stop)</label><input type="date" id="le" value="${esc(C.leagueEnd)}"></div><div><label class="f">Days in month</label><input type="number" id="dim" value="${C.daysInMonth}"></div></div>
+    <label class="f">Weeks</label><div id="weeks">${(C.weeks || []).map(w => `<div class="wrow"><input type="text" class="wl" value="${esc(w.label)}"><input type="date" class="ws" value="${esc(w.start)}"><input type="date" class="we" value="${esc(w.end)}"><button class="btn dg sm wdel">✕</button></div>`).join('')}</div>
+    <div class="bar2"><button class="btn sm" id="wadd">+ Add week</button></div></div>
+  <div class="card"><h2>Branding</h2><div class="g2"><div><label class="f">Title</label><input type="text" id="ti" value="${esc(C.title)}"></div><div><label class="f">Subtitle</label><input type="text" id="su" value="${esc(C.subtitle)}"></div></div>
+    <label class="f">Company logo (URL, or upload an image)</label><input type="text" id="lg" value="${C.logoUrl && C.logoUrl.length < 300 ? esc(C.logoUrl) : ''}" placeholder="https://... or assets/logo.png"><div class="bar2"><input type="file" id="lgf" accept="image/*"><span id="lgn" class="h">${C.logoUrl && C.logoUrl.length >= 300 ? 'An uploaded logo is saved.' : ''}</span></div></div>
+  <div class="card"><h2>Motivation loop and sound</h2><div class="g3"><div><label class="f">Motivation slide every (min)</label><input type="number" id="me" value="${C.motivationEveryMin}"></div><div><label class="f">Shown for (sec)</label><input type="number" id="ms" value="${C.motivationSec}"></div><div><label class="f">Sound on TV</label><select id="snd"><option value="1" ${C.sound ? 'selected' : ''}>On</option><option value="0" ${C.sound ? '' : 'selected'}>Muted</option></select></div></div>
+    <label class="f">Motivational lines (one per line)</label><textarea id="ml" style="min-height:220px">${esc((C.motivationLines || []).join('\n'))}</textarea>
+    <div class="g2"><div><label class="f">Celebrate "Partially" payments too</label><select id="cp"><option value="0" ${C.celebratePartially ? '' : 'selected'}>No, only "Yes"</option><option value="1" ${C.celebratePartially ? 'selected' : ''}>Yes</option></select></div><div><label class="f">Big-deal threshold (USD, never shown on screen)</label><input type="number" id="bd" value="${C.bigDealUsd}"></div></div></div>
+  <div class="card"><h2>Incentive slabs (hidden module)</h2><p class="h">When ON, the TV shows a slab ladder with levels and % to the next slab. Rupee amounts are never published.</p>
+    <select id="ie"><option value="0" ${C.incentives.enabled ? '' : 'selected'}>Hidden</option><option value="1" ${C.incentives.enabled ? 'selected' : ''}>Visible on TV</option></select>
+    <label class="f">Weekly slabs (revenue USD → reward INR, kept private)</label><div id="slabs">${(C.incentives.slabs || []).map(s => `<div class="wrow" style="grid-template-columns:1fr 1fr 40px"><input type="number" class="su" value="${s.usd}"><input type="number" class="sr" value="${s.reward}"><button class="btn dg sm sdel">✕</button></div>`).join('')}</div><div class="bar2"><button class="btn sm" id="sadd">+ Add slab</button></div></div>
+  <div class="card"><h2>PSA team (ready for later)</h2><p class="h">Fill in when the PSA details are decided, then switch it on. It reads BASE INDIA rows by PA Name.</p>
+    <div class="g3"><div><label class="f">Show PSA slide</label><select id="pe"><option value="0" ${C.psa.enabled ? '' : 'selected'}>Off</option><option value="1" ${C.psa.enabled ? 'selected' : ''}>On</option></select></div><div><label class="f">Label</label><input type="text" id="pl" value="${esc(C.psa.label)}"></div><div><label class="f">Metric</label><select id="pm"><option value="revenue" ${C.psa.metric === 'revenue' ? 'selected' : ''}>Revenue (USD)</option><option value="count" ${C.psa.metric === 'count' ? 'selected' : ''}>Number of sales</option></select></div></div>
+    <div class="g2"><div><label class="f">Target per PSA (same unit as metric)</label><input type="number" id="pt" value="${C.psa.target || 0}"></div><div><label class="f">Only deals containing (blank = all)</label><input type="text" id="pd" value="${esc(C.psa.dealContains || '')}"></div></div>
+    <label class="f">PSA names as written in BASE INDIA (one per line)</label><textarea id="pn" style="min-height:90px">${esc((C.psa.names || []).join('\n'))}</textarea></div>
+  <div class="card"><h2>Links to share</h2><p class="h">TV display: <b>${esc(location.origin + location.pathname)}</b><br>Player search: <b>${esc(location.origin + location.pathname)}?mode=me</b></p><div class="bar2"><button class="btn" id="pushnow">Push to GitHub now</button></div></div>
+  <div id="savebar"><button class="btn pri" id="save">Save all settings</button><span id="msg"></span></div>`;
+
+  const P = $('#panel'), say = (t, ok) => { const m = $('#msg'); m.textContent = t; m.className = ok ? 'ok' : 'er'; };
+  const cmd = async (type, payload) => { const r = await adminPost('command', { type, payload }); say(r.ok ? 'Sent to the TV' : r.error, r.ok); };
+  $$('[data-show]', P).forEach(b => b.onclick = () => cmd('slide', { id: b.dataset.show, minutes: +$('#hold').value || 0 }));
+  $('#resume').onclick = () => cmd('resume'); $('#reloadtv').onclick = () => cmd('reload');
+  $('#tgo').onclick = () => { const k = $('#tkind').value; cmd('celebrate', { kind: k === 'paybig' ? 'pay' : k, big: k === 'paybig', pa: $('#tpa').value }); };
+  $('#slides').onclick = e => { const row = e.target.closest('.srow'); if (!row) return; if (e.target.classList.contains('up') && row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); if (e.target.classList.contains('dn') && row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row); };
+  const pv = () => $$('[data-pod]', P).forEach(s => { const t = FR[s.value] || teamOf(s.dataset.pod); $('[id="pv-' + s.dataset.pod + '"]', P).innerHTML = badge(t, 40); });
+  $$('[data-pod]', P).forEach(s => s.onchange = pv); pv();
+  $('#wadd').onclick = () => { $('#weeks').insertAdjacentHTML('beforeend', `<div class="wrow"><input type="text" class="wl" value="Week ${$$('#weeks .wrow').length + 1}"><input type="date" class="ws"><input type="date" class="we"><button class="btn dg sm wdel">✕</button></div>`); };
+  $('#weeks').onclick = e => { if (e.target.classList.contains('wdel')) e.target.closest('.wrow').remove(); };
+  $('#sadd').onclick = () => { $('#slabs').insertAdjacentHTML('beforeend', `<div class="wrow" style="grid-template-columns:1fr 1fr 40px"><input type="number" class="su" value="0"><input type="number" class="sr" value="0"><button class="btn dg sm sdel">✕</button></div>`); };
+  $('#slabs').onclick = e => { if (e.target.classList.contains('sdel')) e.target.closest('.wrow').remove(); };
+  let logoData = null;
+  $('#lgf').onchange = e => {
+    const f = e.target.files[0]; if (!f) return; const img = new Image(), fr = new FileReader();
+    fr.onload = () => { img.onload = () => { const s = Math.min(1, 320 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); logoData = c.toDataURL('image/png'); $('#lgn').textContent = 'Logo ready (' + Math.round(logoData.length / 1024) + ' KB). Press Save.'; }; img.src = fr.result; };
+    fr.readAsDataURL(f);
+  };
+  $('#pushnow').onclick = async () => { say('Pushing...', true); const r = await adminPost('pushNow'); say(r.ok ? String(r.result) : r.error, r.ok); };
+  $('#save').onclick = async () => {
+    const slides = $$('#slides .srow').map(r => ({ id: C.slides[+r.dataset.i].id, on: $('.son', r).checked, sec: +$('.ssec', r).value || 15 }));
+    const podTeams = {}; $$('[data-pod]', P).forEach(s => { if (s.value) podTeams[s.dataset.pod] = s.value; });
+    const cfg = {
+      slides, podTeams, title: $('#ti').value, subtitle: $('#su').value, logoUrl: logoData || $('#lg').value || (C.logoUrl && C.logoUrl.length >= 300 ? C.logoUrl : ''),
+      leagueStart: $('#ls').value, leagueEnd: $('#le').value, daysInMonth: +$('#dim').value || 31,
+      weeks: $$('#weeks .wrow').map(r => ({ label: $('.wl', r).value, start: $('.ws', r).value, end: $('.we', r).value })),
+      motivationEveryMin: +$('#me').value || 10, motivationSec: +$('#ms').value || 12, sound: $('#snd').value === '1',
+      motivationLines: $('#ml').value.split('\n').map(s => s.trim()).filter(Boolean), celebratePartially: $('#cp').value === '1', bigDealUsd: +$('#bd').value || 0,
+      incentives: { enabled: $('#ie').value === '1', slabs: $$('#slabs .wrow').map(r => ({ usd: +$('.su', r).value, reward: +$('.sr', r).value })) },
+      psa: { enabled: $('#pe').value === '1', label: $('#pl').value, metric: $('#pm').value, target: +$('#pt').value || 0, dealContains: $('#pd').value, names: $('#pn').value.split('\n').map(s => s.trim()).filter(Boolean) }
+    };
+    say('Saving...', true);
+    try { const r = await adminPost('saveConfig', { config: cfg }); say(r.ok ? 'Saved. The TV updates within ~15 seconds.' : r.error, r.ok); } catch (e) { say('Save failed: ' + e.message, false); }
+  };
+}
+
+/* ---------- boot ---------- */
+if (MODE === 'admin') startAdmin(); else if (MODE === 'me' || MODE === 'player') startMe(); else startTV();
+})();
+</script>
+</body>
+</html>
